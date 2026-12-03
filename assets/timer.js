@@ -72,6 +72,8 @@ function fromUrl() {
   for (const k of [...NUMERIC, ...BOOLEAN]) {
     const v = q.get(PARAMS[k]);
     if (v !== null) raw[k] = BOOLEAN.includes(k) ? v === '1' : Number(v);
+    // A link from before rounds, round time and rest were always written out.
+    else if (cfg.linkDefaults && k in cfg.linkDefaults) raw[k] = cfg.linkDefaults[k];
   }
   return clean(raw);
 }
@@ -92,10 +94,13 @@ function store() {
   } catch {}
 }
 
+/** Always in a share link, so the link keeps its meaning when the defaults change. */
+const ALWAYS_SHARED = ['rounds', 'roundSec', 'restSec'];
+
 function shareUrl() {
   const q = new URLSearchParams();
   for (const k of [...NUMERIC, ...BOOLEAN]) {
-    if (settings[k] !== sport.defaults[k]) q.set(PARAMS[k], BOOLEAN.includes(k) ? (settings[k] ? '1' : '0') : String(settings[k]));
+    if (ALWAYS_SHARED.includes(k) || settings[k] !== sport.defaults[k]) q.set(PARAMS[k], BOOLEAN.includes(k) ? (settings[k] ? '1' : '0') : String(settings[k]));
   }
   const qs = q.toString();
   return `${location.origin}${location.pathname}${qs ? `?${qs}` : ''}`;

@@ -52,3 +52,12 @@ export function snapshotAt(phases         , elapsed        )           {
 export function displaySeconds(remainingMs        ) {
   return Math.ceil(remainingMs / 1000 - 1e-6);
 }
+
+/** Only timed work phases count toward the review milestone. A delayed tick can cross several. */
+export function completedRounds(phases         , from        , to        , skipped         ) {
+  let count = 0;
+  for (let i = from; i < to; i++) {
+    if (i !== skipped && phases[i].kind === 'round') count++;
+  }
+  return count;
+}
